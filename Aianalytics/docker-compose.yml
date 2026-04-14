@@ -1,0 +1,82 @@
+# =============================================================================
+# DOCKER COMPOSE FILE - PostgreSQL Database Setup
+# =============================================================================
+# 
+# WHAT IS DOCKER COMPOSE?
+# -----------------------
+# Docker Compose is a tool that lets you define and run multiple containers
+# (like your app + database) together. Instead of running complex commands,
+# you just run `docker-compose up` and it starts everything.
+#
+# WHY DO WE NEED THIS?
+# --------------------
+# For a local development project, we need a database to store:
+# - Uploaded file metadata
+# - Analysis results
+# PostgreSQL is a powerful, free database that's perfect for this.
+# 
+# Instead of installing PostgreSQL on your computer (which can be complex),
+# we run it in a Docker container - an isolated environment that doesn't
+# mess with your system.
+#
+# HOW TO USE:
+# -----------
+# 1. Install Docker Desktop from docker.com
+# 2. Run: docker-compose up -d
+#    (-d means "detached" - runs in background)
+# 3. The database will be available at localhost:5432
+# 4. To stop: docker-compose down
+#
+# =============================================================================
+
+version: '3.8'
+# ^ The version of Docker Compose file format we're using
+
+services:
+  # A "service" is like a component of your application
+  
+  postgres:
+    # This is the name of our service - we can refer to it as "postgres"
+    
+    image: postgres:15
+    # ^ The Docker image to use. PostgreSQL version 15.
+    # Docker images are like blueprints for containers.
+    # We're using the official PostgreSQL image from Docker Hub.
+    
+    container_name: autoanalytics_db
+    # ^ Give the running container a nice name so we can identify it easily
+    
+    environment:
+      # Environment variables configure the database
+      # These are used when the database first starts up
+      
+      POSTGRES_USER: postgres
+      # ^ The username to connect to the database
+      
+      POSTGRES_PASSWORD: password
+      # ^ The password (in production, use a strong password!)
+      
+      POSTGRES_DB: autoanalytics
+      # ^ The name of the database that will be created
+    
+    ports:
+      - "5432:5432"
+      # ^ Map port 5432 on your computer to port 5432 in the container
+      # PostgreSQL's default port is 5432
+      # Format: "host_port:container_port"
+    
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # ^ "volumes" allow data to persist even if container is deleted
+      # PostgreSQL stores data in /var/lib/postgresql/data
+      # We map this to a Docker volume called "postgres_data"
+      # This means your data survives container restarts!
+    
+    restart: unless-stopped
+    # ^ If the container crashes or computer restarts, automatically restart it
+    # "unless-stopped" means it won't restart if you manually stop it
+
+volumes:
+  postgres_data:
+    # Define the volume that stores our database data
+    # This is managed by Docker and persists across container restarts
